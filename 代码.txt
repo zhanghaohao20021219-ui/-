@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraMix - 灵感感官平衡系统</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-cream: #fcfbf7;
+            --brand-earth: #4a4238;
+            --brand-sage: #8a9a5b;
+            --brand-soft: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0eee4;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .font-serif { font-family: 'Playfair Display', serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+
+        /* Mobile Frame Mock */
+        .app-container {
+            width: 100%;
+            max-width: 390px;
+            height: 844px;
+            background: #fcfbf7;
+            border: 10px solid #1c1c1e;
+            border-radius: 55px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-col: column;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.25);
+        }
+
+        .notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: 30px;
+            background: #1c1c1e;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React, ReactDOM, Babel, Framer Motion, Lucide -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+        const { motion, AnimatePresence } = FramerMotion;
+
+        // --- Mock Data ---
+        const SCENARIOS = [
+            { id: 's1', name: '晨曦焕活', description: '柠檬与尤加利的活力清晨', icon: 'Sun', color: '#fff9e6' },
+            { id: 's2', name: '深空专注', description: '迷迭香引导的深度办公', icon: 'Cpu', color: '#e6f7ff' },
+            { id: 's3', name: '晚安冥想', description: '薰衣草与檀香的助眠之旅', icon: 'Moon', color: '#1a1a2e' }
+        ];
+
+        // --- Icon Component ---
+        const Icon = ({ name, size = 24, className = "" }) => {
+            useEffect(() => lucide.createIcons(), [name]);
+            return <i data-lucide={name.toLowerCase()} style={{ width: size, height: size }} className={className}></i>;
+        };
+
+        // --- Gemini Service ---
+        // 注意：在实际生产环境中，请在后端使用 API Key，此处仅为演示结构
+        const generateAIScentSuggestion = async (mood) => {
+            // 这是一个模拟调用逻辑
+            console.log("Calling Gemini API for mood:", mood);
+            return {
+                title: `${mood}之韵`,
+                notes: "雪松、岩兰草、佛手柑",
+                suggestion: `根据您的心情“${mood}”，我建议采用沉稳的木质调作为基底，配以少量清凉的柑橘，帮助您达到平衡。`
+            };
+        };
+
+        // --- Main App ---
+        function App() {
+            const [activeTab, setActiveTab] = useState('scenarios');
+            const [aiMood, setAiMood] = useState('');
+            const [aiResult, setAiResult] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+
+            const handleAISuggestion = async () => {
+                if (!aiMood) return;
+                setIsLoading(true);
+                const result = await generateAIScentSuggestion(aiMood);
+                setAiResult(result);
+                setIsLoading(false);
+            };
+
+            return (
+                <div className="app-container flex flex-col">
+                    <div className="notch"></div>
+                    
+                    <div className="flex-1 overflow-y-auto px-6 pt-14 pb-28 custom-scrollbar">
+                        <AnimatePresence mode="wait">
+                            {activeTab === 'scenarios' && (
+                                <motion.div key="scenarios" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+                                    <h1 className="text-4xl font-serif mb-2 text-[#4a4238]">AuraMix</h1>
+                                    <p className="text-xs font-bold uppercase tracking-widest opacity-30 mb-8 italic">Soul Harmony System</p>
+                                    
+                                    <div className="space-y-4">
+                                        {SCENARIOS.map(s => (
+                                            <div key={s.id} className="bg-white p-6 rounded-[35px] border border-brand-soft shadow-sm flex items-center gap-5">
+                                                <div className="w-12 h-12 rounded-2xl bg-brand-soft/30 flex items-center justify-center text-[#8a9a5b]">
+                                                    <Icon name={s.icon} />
+                                                </div>
+                                                <div>
+                                                    <h3 className="text-xl font-serif">{s.name}</h3>
+                                                    <p className="text-[10px] opacity-40">{s.description}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </motion.div>
+                            )}
+
+                            {activeTab === 'ai' && (
+                                <motion.div key="ai" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-8">
+                                    <h2 className="text-3xl font-serif">AI 灵感调配</h2>
+                                    <div className="bg-white/80 p-6 rounded-[40px] border border-brand-soft shadow-lg space-y-4">
+                                        <p className="text-xs opacity-50">描述您当下的心情或场景（如：雨后的森林工作中）</p>
+                                        <textarea 
+                                            className="w-full bg-brand-cream/50 p-4 rounded-3xl text-sm focus:outline-none h-32 border border-brand-soft resize-none"
+                                            value={aiMood}
+                                            onChange={(e) => setAiMood(e.target.value)}
+                                            placeholder="我想要一种宁静感..."
+                                        />
+                                        <button 
+                                            onClick={handleAISuggestion}
+                                            disabled={isLoading}
+                                            className="w-full py-4 bg-[#1c1c1e] text-white rounded-fullscreen text-xs font-bold uppercase tracking-widest shadow-xl flex items-center justify-center gap-2"
+                                        >
+                                            {isLoading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div> : <Icon name="sparkles" size={14} />}
+                                            {isLoading ? '生成中' : '获取灵感'}
+                                        </button>
+                                    </div>
+
+                                    {aiResult && (
+                                        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-[#8a9a5b]/10 p-6 rounded-[40px] border border-[#8a9a5b]/20 space-y-3">
+                                            <h4 className="font-serif text-lg text-[#8a9a5b]">{aiResult.title}</h4>
+                                            <div className="flex gap-2">
+                                                {aiResult.notes.split('、').map((n, i) => <span key={i} className="px-3 py-1 bg-white rounded-full text-[10px] font-bold text-[#8a9a5b] shadow-sm">{n}</span>)}
+                                            </div>
+                                            <p className="text-xs leading-relaxed opacity-60 italic">“{aiResult.suggestion}”</p>
+                                        </motion.div>
+                                    )}
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+                    </div>
+
+                    {/* Navbar */}
+                    <nav className="absolute bottom-0 left-0 right-0 h-24 glass flex items-center justify-around pb-6 px-4">
+                        <button onClick={() => setActiveTab('scenarios')} className={`flex flex-col items-center gap-1 ${activeTab === 'scenarios' ? 'text-[#8a9a5b]' : 'text-gray-300'}`}>
+                            <Icon name="droplet" />
+                            <span className="text-[9px] font-bold uppercase">场景</span>
+                        </button>
+                        <button onClick={() => setActiveTab('ai')} className={`flex flex-col items-center gap-1 ${activeTab === 'ai' ? 'text-[#8a9a5b]' : 'text-gray-300'}`}>
+                            <Icon name="sparkles" />
+                            <span className="text-[9px] font-bold uppercase">AI</span>
+                        </button>
+                        <button className="text-gray-300 flex flex-col items-center gap-1">
+                            <Icon name="user" />
+                            <span className="text-[9px] font-bold uppercase">我的</span>
+                        </button>
+                    </nav>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
